@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Apagar la pantalla</string>
+    <string name="accessibility_service_description">Permite apagar la pantalla con un botón.</string>
+    <string name="open_accessibility_settings_setup_message">Esta simple App usa el permiso de Accesibilidad para apagar la pantalla cuando se inicia.\n\nPor favor, otorgue el permiso de Accesibilidad para que la App funcione.</string>
+    <string name="open_accessibility_settings_setup_done_message">La próxima vez que accedas a la App este mensaje no se mostrará y, simplemente, se apagará la pantalla</string>
+    <string name="open_accessibility_settings">Abrir ajustes de accesibilidad</string>
+    <string name="disable_battery_optimizations_setup_message">Para evitar que el sistema pare el servicio, le recomendamos que desactive la optimización de batería.</string>
+    <string name="disable_battery_optimizations">Desactivar optimización de batería</string>
+    <string name="tile_label">@string/app_name</string>
+    <string name="options_section">Opciones</string>
+    <string name="vibrate_when_turning_off">Vibrar al apagar la pantalla</string>
+    <string name="vibrate_only_from_tile_option">Solo al activar desde la pastilla</string>
+    <string name="tile_active_option">Colorear fondo de la pastilla</string>
+    <string name="app_version">v%1$s</string>
+</resources>
