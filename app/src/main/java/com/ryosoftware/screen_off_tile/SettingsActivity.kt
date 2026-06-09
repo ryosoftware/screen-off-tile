@@ -18,10 +18,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -65,34 +69,43 @@ class SettingsActivity : ComponentActivity() {
         })
     }
 
+    @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     private fun SetupScreen(viewModel: SettingsViewModel) {
-        Column(
-            modifier = Modifier.fillMaxSize().padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    title = { Text(stringResource(R.string.app_name)) },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        titleContentColor = MaterialTheme.colorScheme.onPrimary
+                    )
+                )
+            }
+        ) { innerPadding ->
+            Column(
+                modifier = Modifier.fillMaxSize().padding(innerPadding).padding(horizontal = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+            Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = stringResource(if (viewModel.hasPermission) R.string.open_accessibility_settings_setup_done_message else R.string.open_accessibility_settings_setup_message),
                 style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center,
             )
-            Spacer(modifier = Modifier.height(16.dp))
             Button(onClick = { openAccessibilitySettings() }, enabled = !viewModel.hasPermission) {
                 Text(stringResource(R.string.open_accessibility_settings))
             }
-            Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = stringResource(R.string.disable_battery_optimizations_setup_message),
                 style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.alpha(if (viewModel.isIgnoringBatteryOptimizations) 0.38f else 1.0f)
             )
-            Spacer(modifier = Modifier.height(16.dp))
             Button(onClick = { openBatteryOptimizationSettings() }, enabled = !viewModel.isIgnoringBatteryOptimizations) {
                 Text(stringResource(R.string.disable_battery_optimizations))
             }
-            Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = stringResource(R.string.options_section),
                 style = MaterialTheme.typography.titleMedium,
@@ -149,6 +162,7 @@ class SettingsActivity : ComponentActivity() {
                     startActivity(Intent(Intent.ACTION_VIEW, githubUrl.toUri()))
                 }
             )
+            }
         }
     }
 }
