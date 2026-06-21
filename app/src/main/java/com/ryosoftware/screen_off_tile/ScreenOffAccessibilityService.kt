@@ -14,6 +14,7 @@ import android.provider.Settings
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 
+@SuppressLint("AccessibilityPolicy")
 class ScreenOffAccessibilityService : AccessibilityService() {
 
     private val receiver = object : BroadcastReceiver() {

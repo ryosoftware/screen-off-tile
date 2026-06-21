@@ -15,9 +15,7 @@ class MainActivity : ComponentActivity() {
             ScreenOffAccessibilityService.turnScreenOff(this, fromTile)
             finish()
         } else {
-            val intent = Intent(this, SettingsActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            }
+            val intent = Intent(this, SettingsActivity::class.java)
             startActivity(intent)
             finish()
         }

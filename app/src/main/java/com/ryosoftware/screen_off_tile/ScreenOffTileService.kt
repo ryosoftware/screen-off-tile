@@ -20,7 +20,6 @@ class ScreenOffTileService : TileService() {
         updateTile()
     }
 
-    @SuppressLint("StartActivityAndCollapseDeprecated")
     override fun onClick() {
         try {
             val intent = Intent(this, MainActivity::class.java).apply {
@@ -37,6 +36,7 @@ class ScreenOffTileService : TileService() {
                 )
             }
             else {
+                @SuppressLint("StartActivityAndCollapseDeprecated")
                 startActivityAndCollapse(
                     intent
                 )
