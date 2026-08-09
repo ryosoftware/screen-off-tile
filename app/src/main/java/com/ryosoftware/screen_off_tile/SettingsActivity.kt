@@ -156,7 +156,7 @@ class SettingsActivity : ComponentActivity() {
             Spacer(modifier = Modifier.weight(1f))
             val githubUrl = stringResource(R.string.github_repo)
             Text(
-                text = stringResource(R.string.app_version, BuildConfig.versionName),
+                text = stringResource(R.string.app_version, BuildConfig.VERSION_NAME),
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.clickable {
                     startActivity(Intent(Intent.ACTION_VIEW, githubUrl.toUri()))
