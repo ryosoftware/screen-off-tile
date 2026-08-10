@@ -145,7 +145,7 @@ class ScreenOffAccessibilityService : AccessibilityService() {
                             executor,
                             object : TakeScreenshotCallback {
                                 override fun onSuccess(result: ScreenshotResult) {
-                                    val frame = result.hardwareBuffer?.let { buffer ->
+                                    val frame = result.hardwareBuffer.let { buffer ->
                                         try {
                                             Bitmap.wrapHardwareBuffer(buffer, result.colorSpace)
                                         } catch (t: Throwable) {
@@ -195,7 +195,8 @@ class ScreenOffAccessibilityService : AccessibilityService() {
 
         private fun requestCrtTurnOff(context: Context, fromTile: Boolean = false) {
             val service = instance
-            if (service != null) {
+
+            if ((service != null) && (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)) {
                 service.startCrtTurnOff(fromTile)
             } else {
                 turnScreenOff(context, fromTile)
@@ -205,7 +206,7 @@ class ScreenOffAccessibilityService : AccessibilityService() {
         fun requestScreenOff(context: Context, fromTile: Boolean = false, prefs: SharedPreferences) {
             val animation = prefs.getString(SettingsViewModel.PREF_ANIMATION, SettingsViewModel.ANIMATION_NONE) ?: SettingsViewModel.ANIMATION_NONE
 
-            if (animation == SettingsViewModel.ANIMATION_CRT) {
+            if ((animation == SettingsViewModel.ANIMATION_CRT) && (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)) {
                 requestCrtTurnOff(context, fromTile)
             } else {
                 turnScreenOff(context, fromTile)

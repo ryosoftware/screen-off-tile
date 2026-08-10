@@ -39,15 +39,15 @@ import kotlinx.coroutines.withContext
 import kotlin.math.exp
 import kotlin.time.Duration.Companion.milliseconds
 
-const val CRT_ANIMATION_DURATION_MS = 500
+const val CRT_ANIMATION_DURATION_MS = 500L
 
 /**
  * Fraction of the whole animation that is spent collapsing the leftover scan
  * line horizontally; everything before that collapses the frame vertically.
  * Mirrors AOSP ElectronBeam.HSTRETCH_DURATION.
  */
-private const val HSTRETCH_DURATION = 0.5f
-private const val VSTRETCH_DURATION = 1.0f - HSTRETCH_DURATION
+private const val HORIZONTAL_STRETCH_DURATION = 0.5f
+private const val VERTICAL_STRETCH_DURATION = 1.0f - HORIZONTAL_STRETCH_DURATION
 
 /** How long to wait, after dismissing the shade, before grabbing the screen. */
 private const val CAPTURE_SETTLE_MS = 300L
@@ -107,9 +107,7 @@ class CrtOverlayRenderer(private val service: AccessibilityService) {
         // undrawn surface that otherwise shows up as black in the screenshot.
         delay(CAPTURE_SETTLE_MS.milliseconds)
 
-        val frame = withContext(Dispatchers.Main) {
-            ScreenOffAccessibilityService.captureScreen()
-        }?.copy(Bitmap.Config.ARGB_8888, false)
+        val frame = withContext(Dispatchers.Main) { ScreenOffAccessibilityService.captureScreen() }?.copy(Bitmap.Config.ARGB_8888, false)
         if (frame == null) {
             Log.d(BuildConfig.TAG, "Screenshot unavailable; using synthetic phosphor")
         }
@@ -142,12 +140,8 @@ class CrtOverlayRenderer(private val service: AccessibilityService) {
 
     private fun dismissShade() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            service.performGlobalAction(
-                AccessibilityService.GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE
-            )
+            service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE)
         } else {
-            // Pressing back collapses the expanded quick-settings shade on
-            // older releases; it has no effect when nothing is expanded.
             service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
         }
     }
@@ -238,10 +232,10 @@ internal class CrtOverlayView(context: Context) : View(context) {
 
         // AOSP draw(): while the beam is still above half the screen goes
         // through the vertical collapse, afterwards the horizontal one.
-        if (level < HSTRETCH_DURATION) {
-            drawHStretch(canvas, 1f - level / HSTRETCH_DURATION, dw, dh)
+        if (level < HORIZONTAL_STRETCH_DURATION) {
+            drawHStretch(canvas, 1f - level / HORIZONTAL_STRETCH_DURATION, dw, dh)
         } else {
-            drawVStretch(canvas, 1f - (level - HSTRETCH_DURATION) / VSTRETCH_DURATION, dw, dh)
+            drawVStretch(canvas, 1f - (level - HORIZONTAL_STRETCH_DURATION) / VERTICAL_STRETCH_DURATION, dw, dh)
         }
     }
 
