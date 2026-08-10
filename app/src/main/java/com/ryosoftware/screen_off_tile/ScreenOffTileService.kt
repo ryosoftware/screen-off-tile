@@ -11,9 +11,7 @@ import android.util.Log
 
 class ScreenOffTileService : TileService() {
 
-    private val prefs by lazy {
-        getSharedPreferences(SettingsViewModel.PREFERENCES_NAME, Context.MODE_PRIVATE)
-    }
+    private val prefs by lazy { getSharedPreferences(SettingsViewModel.PREFERENCES_NAME, Context.MODE_PRIVATE) }
 
     override fun onStartListening() {
         super.onStartListening()
@@ -21,9 +19,16 @@ class ScreenOffTileService : TileService() {
     }
 
     override fun onClick() {
-        try {
+        runCatching {
+            if (ScreenOffAccessibilityService.isAccessibilityServiceEnabled(this)) {
+                ScreenOffAccessibilityService.requestScreenOff(this, true, prefs)
+                return
+            }
+
             val intent = Intent(this, MainActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                        Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                        Intent.FLAG_ACTIVITY_NO_ANIMATION
                 putExtra(MainActivity.EXTRA_FROM_TILE, true)
             }
 
@@ -37,24 +42,20 @@ class ScreenOffTileService : TileService() {
             }
             else {
                 @SuppressLint("StartActivityAndCollapseDeprecated")
-                startActivityAndCollapse(
-                    intent
-                )
+                startActivityAndCollapse(intent)
             }
-        }
-        catch (e: Exception) {
-            Log.e(BuildConfig.TAG, e.localizedMessage ?: e.toString(), e)
         }
     }
 
     private fun updateTile() {
         val tile = qsTile
-        tile.state =
-            if (ScreenOffAccessibilityService.isAccessibilityServiceEnabled(this)) {
+        tile.state = when {
+            ScreenOffAccessibilityService.isAccessibilityServiceEnabled(this) ->
                 if (prefs.getBoolean(SettingsViewModel.PREF_TILE_ACTIVE, true)) Tile.STATE_ACTIVE
                 else Tile.STATE_INACTIVE
-            }
-            else Tile.STATE_UNAVAILABLE
+
+            else -> Tile.STATE_UNAVAILABLE
+        }
         tile.updateTile()
     }
 }

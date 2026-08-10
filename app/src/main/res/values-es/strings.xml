@@ -12,5 +12,8 @@
     <string name="vibrate_when_turning_off">Vibrar al apagar la pantalla</string>
     <string name="vibrate_only_from_tile_option">Solo al activar desde la pastilla</string>
     <string name="tile_active_option">Colorear fondo de la pastilla</string>
+    <string name="turn_off_animation_option">Animación al apagar</string>
+    <string name="animation_none">Ninguna</string>
+    <string name="animation_crt">CRT</string>
     <string name="app_version">v%1$s</string>
 </resources>

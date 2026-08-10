@@ -1,24 +1,28 @@
 package com.ryosoftware.screen_off_tile
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 
 class MainActivity : ComponentActivity() {
+
+    private val prefs by lazy { getSharedPreferences(SettingsViewModel.PREFERENCES_NAME, Context.MODE_PRIVATE) }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val hasPermission = ScreenOffAccessibilityService.isAccessibilityServiceEnabled(this)
-
-        if (hasPermission) {
-            val fromTile = intent.getBooleanExtra(EXTRA_FROM_TILE, false)
-            ScreenOffAccessibilityService.turnScreenOff(this, fromTile)
+        if (!ScreenOffAccessibilityService.isAccessibilityServiceEnabled(this)) {
+            startActivity(Intent(this, SettingsActivity::class.java))
             finish()
-        } else {
-            val intent = Intent(this, SettingsActivity::class.java)
-            startActivity(intent)
-            finish()
+            return
         }
+
+        val fromTile = intent.getBooleanExtra(EXTRA_FROM_TILE, false)
+
+        ScreenOffAccessibilityService.requestScreenOff(this, fromTile, prefs)
+
+        finish()
     }
 
     companion object {
