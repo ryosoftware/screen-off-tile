@@ -10,9 +10,10 @@
     <string name="tile_label">@string/app_name</string>
     <string name="options_section">Options</string>
     <string name="vibrate_when_turning_off">Vibrate when turning Screen Off</string>
-    <string name="vibrate_only_from_tile_option">Only vibrate from tile</string>
-    <string name="tile_active_option">Active tile background</string>
+    <string name="vibrate_only_from_tile_option">Only vibrate when activated from Quick Settings Tile</string>
+    <string name="tile_active_option">Colorize Quick Settings Tile background</string>
     <string name="turn_off_animation_option">Turn off animation</string>
+    <string name="turn_off_animation_option_from_tile">Turn off animation when activated from Quick Settings Tile</string>
     <string name="animation_none">None</string>
     <string name="animation_crt">CRT</string>
     <string name="app_version">v%1$s</string>

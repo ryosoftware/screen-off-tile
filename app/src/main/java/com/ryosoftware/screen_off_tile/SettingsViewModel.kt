@@ -26,6 +26,9 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     var turnOffAnimation by mutableStateOf(ANIMATION_NONE)
         private set
 
+    var turnOffAnimationFromTile by mutableStateOf(ANIMATION_NONE)
+        private set
+
     fun refresh() {
         hasPermission = ScreenOffAccessibilityService.isAccessibilityServiceEnabled(app)
         isIgnoringBatteryOptimizations = checkIgnoringBatteryOptimizations()
@@ -33,6 +36,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         vibrationOnlyFromTile = prefs.getBoolean(PREF_VIBRATE_ONLY_FROM_TILE, false)
         tileActive = prefs.getBoolean(PREF_TILE_ACTIVE, true)
         turnOffAnimation = prefs.getString(PREF_ANIMATION, ANIMATION_NONE) ?: ANIMATION_NONE
+        turnOffAnimationFromTile = prefs.getString(PREF_ANIMATION_FROM_TILE, ANIMATION_NONE) ?: ANIMATION_NONE
     }
 
     fun updateVibrationEnabled(enabled: Boolean) {
@@ -55,6 +59,11 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         prefs.edit { putString(PREF_ANIMATION, value) }
     }
 
+    fun updateTurnOffAnimationFromTile(value: String) {
+        turnOffAnimationFromTile = value
+        prefs.edit { putString(PREF_ANIMATION_FROM_TILE, value) }
+    }
+
     private fun checkIgnoringBatteryOptimizations(): Boolean {
         val pm = app.getSystemService(Context.POWER_SERVICE) as? PowerManager ?: return false
         return pm.isIgnoringBatteryOptimizations(app.packageName)
@@ -66,6 +75,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         const val PREF_VIBRATE_ONLY_FROM_TILE = "vibrate_only_from_tile"
         const val PREF_TILE_ACTIVE = "tile_active"
         const val PREF_ANIMATION = "turn_off_animation"
+        const val PREF_ANIMATION_FROM_TILE = "turn_off_animation_from_tile"
         const val ANIMATION_NONE = "none"
         const val ANIMATION_CRT = "crt"
     }

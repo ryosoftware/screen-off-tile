@@ -27,9 +27,11 @@ class ScreenOffAccessibilityService : AccessibilityService() {
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            dismissShade()
-            vibrateBriefly(intent.getBooleanExtra(EXTRA_FROM_TILE, false))
-            performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN)
+            if (intent.action == ACTION_TURN_SCREEN_OFF) {
+                val fromTile = intent.getBooleanExtra(EXTRA_FROM_TILE, false)
+
+                lockScreenNow(fromTile)
+            }
         }
     }
 
@@ -37,41 +39,39 @@ class ScreenOffAccessibilityService : AccessibilityService() {
 
     private val crtRenderer = CrtOverlayRenderer(this)
 
+    private fun lockScreenNow() =
+        performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN)
+
+    private fun lockScreenNow(fromTile: Boolean) {
+        vibrateBriefly(fromTile)
+
+        lockScreenNow()
+    }
+
     @RequiresApi(Build.VERSION_CODES.R)
     internal fun startCrtTurnOff(fromTile: Boolean) {
-        crtRenderer.start(onFinished = { lockNow(fromTile) })
-    }
-
-    private fun lockNow(fromTile: Boolean) {
         vibrateBriefly(fromTile)
-        performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN)
-    }
 
-    private fun dismissShade() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            performGlobalAction(GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE)
-        } else {
-            performGlobalAction(GLOBAL_ACTION_BACK)
-        }
+        crtRenderer.start(onFinished = { lockScreenNow() })
     }
 
     @SuppressLint("MissingPermission")
     @Suppress("DEPRECATION")
     private fun vibrateBriefly(fromTile: Boolean) {
         if (!prefs.value.getBoolean(SettingsViewModel.PREF_VIBRATION_ENABLED, true)) return
-        if (prefs.value.getBoolean(SettingsViewModel.PREF_VIBRATE_ONLY_FROM_TILE, false) && !fromTile) return
+        if ((!fromTile) && prefs.value.getBoolean(SettingsViewModel.PREF_VIBRATE_ONLY_FROM_TILE, false)) return
 
         val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val vm = getSystemService(VIBRATOR_MANAGER_SERVICE) as VibratorManager
-            vm.defaultVibrator
+            val vibratorManager = getSystemService(VIBRATOR_MANAGER_SERVICE) as VibratorManager
+            vibratorManager.defaultVibrator
         } else {
             getSystemService(VIBRATOR_SERVICE) as Vibrator
         }
         val effect = VibrationEffect.createOneShot(20, VibrationEffect.DEFAULT_AMPLITUDE)
+
         vibrator.vibrate(effect)
     }
 
-    @SuppressLint("UnspecifiedRegisterReceiverFlag")
     override fun onServiceConnected() {
         super.onServiceConnected()
 
@@ -80,7 +80,7 @@ class ScreenOffAccessibilityService : AccessibilityService() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             registerReceiver(receiver, IntentFilter(ACTION_TURN_SCREEN_OFF), Context.RECEIVER_NOT_EXPORTED)
         } else {
-            @Suppress("UnsafeRegisteredReceiver")
+            @Suppress("UnsafeRegisteredReceiver", "UnspecifiedRegisterReceiverFlag")
             registerReceiver(receiver, IntentFilter(ACTION_TURN_SCREEN_OFF))
         }
 
@@ -101,8 +101,11 @@ class ScreenOffAccessibilityService : AccessibilityService() {
 
     override fun onDestroy() {
         if (instance === this) instance = null
+
         crtRenderer.cancel()
+
         try { unregisterReceiver(receiver) } catch (_: Exception) {}
+
         super.onDestroy()
     }
 
@@ -184,13 +187,14 @@ class ScreenOffAccessibilityService : AccessibilityService() {
                 context.contentResolver,
                 Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
             ) ?: return false
+
             return pref.contains("${context.packageName}/${ScreenOffAccessibilityService::class.java.name}")
         }
 
         private fun turnScreenOff(context: Context, fromTile: Boolean = false) {
-            context.sendBroadcast(Intent(ACTION_TURN_SCREEN_OFF).setPackage(context.packageName).apply {
-                putExtra(EXTRA_FROM_TILE, fromTile)
-            })
+            val service = instance
+
+            service?.lockScreenNow(fromTile)
         }
 
         private fun requestCrtTurnOff(context: Context, fromTile: Boolean = false) {
@@ -204,7 +208,8 @@ class ScreenOffAccessibilityService : AccessibilityService() {
         }
 
         fun requestScreenOff(context: Context, fromTile: Boolean = false, prefs: SharedPreferences) {
-            val animation = prefs.getString(SettingsViewModel.PREF_ANIMATION, SettingsViewModel.ANIMATION_NONE) ?: SettingsViewModel.ANIMATION_NONE
+            val key = if (fromTile) SettingsViewModel.PREF_ANIMATION_FROM_TILE else SettingsViewModel.PREF_ANIMATION
+            val animation = prefs.getString(key, SettingsViewModel.ANIMATION_NONE) ?: SettingsViewModel.ANIMATION_NONE
 
             if ((animation == SettingsViewModel.ANIMATION_CRT) && (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)) {
                 requestCrtTurnOff(context, fromTile)

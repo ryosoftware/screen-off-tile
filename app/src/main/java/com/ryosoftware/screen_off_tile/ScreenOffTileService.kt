@@ -7,14 +7,13 @@ import android.content.Intent
 import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
-import android.util.Log
 
 class ScreenOffTileService : TileService() {
-
     private val prefs by lazy { getSharedPreferences(SettingsViewModel.PREFERENCES_NAME, Context.MODE_PRIVATE) }
 
     override fun onStartListening() {
         super.onStartListening()
+
         updateTile()
     }
 
@@ -39,8 +38,7 @@ class ScreenOffTileService : TileService() {
                         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
                     )
                 )
-            }
-            else {
+            } else {
                 @SuppressLint("StartActivityAndCollapseDeprecated")
                 startActivityAndCollapse(intent)
             }
