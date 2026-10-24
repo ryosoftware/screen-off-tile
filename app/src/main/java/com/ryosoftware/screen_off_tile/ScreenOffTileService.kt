@@ -18,10 +18,6 @@ class ScreenOffTileService : TileService() {
         updateTile()
     }
 
-    override fun onStopListening() {
-        super.onStopListening()
-    }
-
     override fun onClick() {
         runCatching {
             if (ScreenOffAccessibilityService.isAccessibilityServiceEnabled(this)) {
