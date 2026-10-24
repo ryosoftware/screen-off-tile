@@ -2,6 +2,7 @@ package com.ryosoftware.screen_off_tile
 
 import android.annotation.SuppressLint
 import android.app.PendingIntent
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -15,6 +16,10 @@ class ScreenOffTileService : TileService() {
         super.onStartListening()
 
         updateTile()
+    }
+
+    override fun onStopListening() {
+        super.onStopListening()
     }
 
     override fun onClick() {
@@ -55,5 +60,13 @@ class ScreenOffTileService : TileService() {
             else -> Tile.STATE_UNAVAILABLE
         }
         tile.updateTile()
+    }
+
+    companion object {
+        fun requestListeningState(context: Context) {
+            val component = ComponentName(context.packageName, ScreenOffTileService::class.java.name)
+
+            requestListeningState(context, component)
+        }
     }
 }

@@ -12,7 +12,6 @@ import androidx.lifecycle.AndroidViewModel
 class SettingsViewModel(application: Application) : AndroidViewModel(application) {
     private val app = application
     private val prefs = app.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
-
     var hasPermission by mutableStateOf(false)
         private set
     var isIgnoringBatteryOptimizations by mutableStateOf(false)
@@ -51,7 +50,11 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
     fun updateTileActive(active: Boolean) {
         tileActive = active
-        prefs.edit { putBoolean(PREF_TILE_ACTIVE, active) }
+        prefs.edit {
+            putBoolean(PREF_TILE_ACTIVE, active)
+            commit()
+        }
+        ScreenOffTileService.requestListeningState(app)
     }
 
     fun updateTurnOffAnimation(value: String) {

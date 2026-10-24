@@ -85,6 +85,8 @@ class ScreenOffAccessibilityService : AccessibilityService() {
         }
 
         Log.d(BuildConfig.TAG, "Accessibility service connected")
+
+        ScreenOffTileService.requestListeningState(this)
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {}
@@ -96,6 +98,8 @@ class ScreenOffAccessibilityService : AccessibilityService() {
     override fun onUnbind(intent: Intent?): Boolean {
         instance = null
 
+        ScreenOffTileService.requestListeningState(this)
+
         return super.onUnbind(intent)
     }
 
@@ -105,6 +109,8 @@ class ScreenOffAccessibilityService : AccessibilityService() {
         crtRenderer.cancel()
 
         try { unregisterReceiver(receiver) } catch (_: Exception) {}
+
+        ScreenOffTileService.requestListeningState(this)
 
         super.onDestroy()
     }
