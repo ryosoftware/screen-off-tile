@@ -31,6 +31,7 @@ import android.view.animation.LinearInterpolator
 import androidx.annotation.RequiresApi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
@@ -51,6 +52,16 @@ private const val VERTICAL_STRETCH_DURATION = 1.0f - HORIZONTAL_STRETCH_DURATION
 
 /** How long to wait, after dismissing the shade, before grabbing the screen. */
 private const val CAPTURE_SETTLE_MS = 300L
+
+/**
+ * How long to keep the black overlay after the display reports ACTION_SCREEN_OFF.
+ * Removing it too early, while the system is still playing its own screen-off
+ * transition, makes the underlying keyguard flash back into view.
+ */
+private const val SCREEN_OFF_GRACE_MS = 150L
+
+/** Failsafe: tear the overlay down if the screen never reports OFF. */
+private const val TEARDOWN_WATCHDOG_MS = 2500L
 
 /**
  * Renders the AOSP "ElectronBeam" CRT screen-off animation on a full-screen
@@ -80,6 +91,8 @@ class CrtOverlayRenderer(private val service: AccessibilityService) {
 
     private var animator: ValueAnimator? = null
 
+    private var teardownJob: Job? = null
+
     @RequiresApi(Build.VERSION_CODES.R)
     fun start(onFinished: () -> Unit) {
         if (running) return
@@ -89,12 +102,40 @@ class CrtOverlayRenderer(private val service: AccessibilityService) {
 
     /** Stops the animation and tears the overlay down (service destroyed). */
     fun cancel() {
+        teardown()
+        scope.cancel()
+    }
+
+    /**
+     * The display finished turning off. Keep the black overlay a little longer
+     * so it does not uncover the keyguard mid-transition, then remove it.
+     */
+    fun onScreenOff() {
+        if (!running) return
+
+        teardownJob?.cancel()
+        teardownJob = scope.launch {
+            delay(SCREEN_OFF_GRACE_MS.milliseconds)
+            teardown()
+        }
+    }
+
+    /** The display is on again: make sure no stale overlay is left behind. */
+    fun onScreenOn() {
+        if (running) teardown()
+    }
+
+    private fun teardown() {
+        teardownJob?.cancel()
+        teardownJob = null
+
+        animator?.removeAllListeners()
         animator?.cancel()
         animator = null
+
         removeView()
         view.clearFrame()
         running = false
-        scope.cancel()
     }
 
     @RequiresApi(Build.VERSION_CODES.R)
@@ -146,16 +187,21 @@ class CrtOverlayRenderer(private val service: AccessibilityService) {
         }
     }
 
-    /** Lets the keyguard appear on top before tearing the overlay down. */
+    /**
+     * Locks the screen while the black overlay stays on top. The overlay is not
+     * removed here: it waits for [onScreenOff] (or [onScreenOn]) so the display
+     * has fully transitioned to OFF before the keyguard can be briefly exposed.
+     */
     private fun finish(onFinished: () -> Unit) {
         view.setLevel(0f)
         scope.launch {
             onFinished()
-            delay(250.milliseconds)
-            animator = null
-            removeView()
-            view.clearFrame()
-            running = false
+
+            teardownJob?.cancel()
+            teardownJob = launch {
+                delay(TEARDOWN_WATCHDOG_MS.milliseconds)
+                teardown()
+            }
         }
     }
 

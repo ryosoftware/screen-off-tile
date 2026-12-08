@@ -27,10 +27,15 @@ class ScreenOffAccessibilityService : AccessibilityService() {
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            if (intent.action == ACTION_TURN_SCREEN_OFF) {
-                val fromTile = intent.getBooleanExtra(EXTRA_FROM_TILE, false)
+            when (intent.action) {
+                ACTION_TURN_SCREEN_OFF -> {
+                    val fromTile = intent.getBooleanExtra(EXTRA_FROM_TILE, false)
 
-                lockScreenNow(fromTile)
+                    lockScreenNow(fromTile)
+                }
+
+                Intent.ACTION_SCREEN_OFF -> crtRenderer.onScreenOff()
+                Intent.ACTION_SCREEN_ON -> crtRenderer.onScreenOn()
             }
         }
     }
@@ -77,11 +82,16 @@ class ScreenOffAccessibilityService : AccessibilityService() {
 
         instance = this
 
+        val filter = IntentFilter(ACTION_TURN_SCREEN_OFF).apply {
+            addAction(Intent.ACTION_SCREEN_OFF)
+            addAction(Intent.ACTION_SCREEN_ON)
+        }
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            registerReceiver(receiver, IntentFilter(ACTION_TURN_SCREEN_OFF), Context.RECEIVER_NOT_EXPORTED)
+            registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
         } else {
             @Suppress("UnsafeRegisteredReceiver", "UnspecifiedRegisterReceiverFlag")
-            registerReceiver(receiver, IntentFilter(ACTION_TURN_SCREEN_OFF))
+            registerReceiver(receiver, filter)
         }
 
         Log.d(BuildConfig.TAG, "Accessibility service connected")
